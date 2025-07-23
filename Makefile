@@ -1,5 +1,5 @@
 GPP = gcc
-FLAGS = -g -Wall -lX11
+FLAGS = -g -Wall -lX11 -lm
 SRC = src
 OBJ = obj
 
