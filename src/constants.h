@@ -5,6 +5,6 @@
 #define HEIGHT 600
 
 #define R1 1
-#define R2 5
+#define R2 2
 
 #endif /* ifndef CONSTANTS_H */

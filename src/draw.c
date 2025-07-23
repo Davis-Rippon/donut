@@ -7,8 +7,8 @@
 const float K2 = 10;
 const float K1 = WIDTH * K2 * 3/(8*(R1 + R2));
 
-const float theta_spacing = 0.008;
-const float phi_spacing = 0.003;
+const float theta_spacing = 0.010;
+const float phi_spacing = 0.006;
 
 const int pix_brightness[7] = {
 	0xFFFFFFFF, // White (R=255, G=255, B=255) → brightest
