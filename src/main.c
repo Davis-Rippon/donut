@@ -19,13 +19,16 @@ int main()
 		exit(1);
 	}
 
+	float A = 0;
+	float B = 0;
+
 	Window window = XCreateSimpleWindow(
 			display, 
 			XDefaultRootWindow(display), 
 			0, 0, // X and Y coordinates
 			WIDTH, HEIGHT,  // Width and Height
 			0, 0, 0); // border width, border, background
-	
+
 	XMapWindow(display, window);
 
 	XSelectInput(display, window, KeyPressMask | EnterWindowMask | ExposureMask);	
@@ -71,6 +74,10 @@ int main()
 
 	ModeType drawMode = MODE_PENCIL;
 
+	XWindowAttributes windowAttributes;
+	int windowWidth, windowHeight;
+
+	int ypos_prev = 0, xpos_prev = 0;
 	while (!quit) {
 		while (XPending(display) > 0) {
 
@@ -80,11 +87,12 @@ int main()
 			switch (event.type) {
 				case Expose: 
 					{
-				   XPutImage(display, window, gc, image, 
-						   0, 0, 
-						   0, 0,
-						   WIDTH, 
-						   HEIGHT);
+						if (XGetWindowAttributes(display, window, &windowAttributes) == 0) {
+							printf("Could not get window attributes\n");
+							return 1;
+						}
+						windowWidth = windowAttributes.width;
+						windowHeight = windowAttributes.height;
 					} break;
 
 				case KeyPress: 
@@ -94,9 +102,15 @@ int main()
 						buffer[len] = '\0';
 
 					if (!(strcmp(buffer, "c"))) { clear((int *) image->data, WIDTH, HEIGHT);}
-					if (!(strcmp(buffer, "b"))) { draw_border((int *) image->data, WIDTH, HEIGHT); }
+					if (!(strcmp(buffer, "n"))) { draw_border((int *) image->data, WIDTH, HEIGHT); }
 					if (!(strcmp(buffer, "l"))) {drawMode = MODE_LINE;}
 					if (!(strcmp(buffer, "p"))) {drawMode = MODE_PENCIL;}
+					if (!(strcmp(buffer, "d"))) {drawMode = MODE_DRAG;}
+					if (!(strcmp(buffer, "i"))) {drawMode = MODE_IDLE;}
+					if (!(strcmp(buffer, "a"))) {A += 0.08;}
+					if (!(strcmp(buffer, "b"))) {B -= 0.08;}
+					
+					
 					} break;
 
 				case EnterNotify: 
@@ -140,16 +154,48 @@ int main()
 				case MODE_LINE: {
 									printf("Line Draw\n");
 						} break;
+
+				case MODE_DRAG: {
+						float x_vec = xpos_prev - xpos ;
+						float y_vec = ypos_prev - ypos;
+
+						xpos_prev = xpos;
+						ypos_prev = ypos;
+
+						A += y_vec/100;
+						B += x_vec/100;
+					} break;
+
 			}
 		}
 
-		render_donut(image->data, R1, R2);
+		if (drawMode == MODE_IDLE) {
+			A += 0.03;
+			B += 0.03;
+		}
+
+		render_donut((int *) image->data, A, B);
 
 		XPutImage(display, window, gc, image, 
+				// windowWidth/2, windowHeight/2, 
 				0, 0, 
 				0, 0,
 				WIDTH, 
 				HEIGHT);
+
+
+		// A += 0.01;
+		// B += 0.01;
+
+		if (A > 6.3) {
+			A = 0;
+		}
+
+		if (B > 6.3) {
+			B = 0;
+		}
+
+		clear((int * )image->data, WIDTH, HEIGHT);
 
 	}
 
