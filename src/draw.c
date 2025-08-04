@@ -7,11 +7,11 @@
 const float K2 = 10;
 const float K1 = WIDTH * K2 * 3/(8*(R1 + R2));
 
-const float theta_spacing = 0.010;
-const float phi_spacing = 0.006;
+const float theta_spacing = 0.003;
+const float phi_spacing = 0.004;
 
 const int pix_brightness[7] = {
-	0xFFFFFFFF, // White (R=255, G=255, B=255) → brightest
+	0xFBFBFBAA, // White (R=255, G=255, B=255) → brightest
 	0x00FFFFF0, // Yellow (R=255, G=255, B=0)
 	0x00FF0000, // Red (R=255, G=0, B=0)
 	0x0000FF00, // Green (R=0, G=255, B=0)
@@ -32,7 +32,7 @@ int lt_group(float z, float * zbuffer, int xp, int yp) {
 
 void clear(int * data, int width, int height) {
 	for (int i = 0; i < width*height/2; i += 1) {
-		data[i] = 0x00FF00FF;
+		data[i] = 0x0000FFFF;
 	}
 	for (int i = width*height/2; i < width*height; i += 1) {
 		data[i] = 0x00FFFFFF;
@@ -55,6 +55,7 @@ void draw_border(int *data, int width, int height) {
         data[y * width + (width - 1)] = white;   
     }
 }
+
 
 void render_donut(int *data, float A, float B) {
 
@@ -87,7 +88,7 @@ void render_donut(int *data, float A, float B) {
 			float L = cos_phi * cos_theta * sin_B - cos_A * cos_theta * sin_phi - 
 				sin_A * sin_theta + cos_B * (cos_A * sin_theta - cos_theta * sin_A * sin_phi);
 			L *= 8;
-			if (1) {
+			if (L > 0) {
 				if (lt_group(ooz, zbuffer, xp, yp)) {
 					zbuffer[xp + yp * WIDTH] = ooz;
 
